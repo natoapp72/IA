@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Estrutura Elíptica da IA | App Dimensional</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            touch-action: pan-x pan-y; /* permite toque para orbit controls, sem zoom da página */
+        }
+
+        /* Overlay informativo - estilo clean e moderno para mobile */
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            padding: 12px;
+            background: rgba(10, 10, 20, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            margin: 0 16px;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .title {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            text-shadow: 0 0 8px rgba(0,200,255,0.5);
+        }
+        .sub {
+            color: #ccddf8;
+            font-size: 0.7rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        .badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #aaf0ff;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            z-index: 10;
+            border: 1px solid rgba(100,200,255,0.3);
+        }
+        .instruction {
+            position: absolute;
+            bottom: 85px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.65rem;
+            color: rgba(220,230,255,0.7);
+            background: none;
+            pointer-events: none;
+            font-weight: 500;
+            text-shadow: 0 0 4px black;
+        }
+        @media (max-width: 600px) {
+            .title { font-size: 1rem; }
+            .sub { font-size: 0.6rem; }
+            .badge { top: 10px; right: 10px; font-size: 0.6rem; padding: 4px 8px; }
+            .instruction { bottom: 75px; font-size: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="badge">⚡ IA em sentido amplo | Dimensionalidade elíptica</div>
+    <div class="info-panel">
+        <div class="title">🧠 ESTRUTURA ELÍPTICA DA IA</div>
+        <div class="sub">órbitas conceituais · generalização elíptica · hiperespaço cognitivo</div>
+    </div>
+    <div class="instruction">🖐️ toque e arraste para rotacionar | explore a geometria multidimensional</div>
+
+    <!-- Importação da biblioteca Three.js e OrbitControls via CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // --- INICIALIZAÇÃO DA CENA, CÂMERA E RENDERER (otimizado para mobile)---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050b1a); // azul profundo espacial
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.008); // leve névoa para profundidade
+
+        // Câmera perspectiva com campo de visão adequado para mobile
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(7, 5, 9);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // performance mobile
+        renderer.shadowMap.enabled = false; // desativa sombras para maior fluidez
+        document.body.appendChild(renderer.domElement);
+
+        // --- CONTROLES ORBIT (touch/mouse suave) ---
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;          // inércia suave
+        controls.dampingFactor = 0.05;
+        controls.rotateSpeed = 1.0;
+        controls.zoomSpeed = 1.0;
+        controls.panSpeed = 0.8;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.autoRotate = false;
+        controls.target.set(0, 0, 0);
+
+        // --- ILUMINAÇÃO PARA DESTACAR A ESTRUTURA ELÍPTICA E PARTÍCULAS ---
+        // Luz ambiente suave
+        const ambientLight = new THREE.AmbientLight(0x22223b);
+        scene.add(ambientLight);
+        
+        // Luz direcional principal (simula fonte frontal)
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(2, 5, 3);
+        scene.add(dirLight);
+        
+        // Luz de preenchimento traseira com tom azulado
+        const backLight = new THREE.PointLight(0x3366cc, 0.6);
+        backLight.position.set(-2, 1, -4);
+        scene.add(backLight);
+        
+        // Luz pontual dinâmica que se move levemente para dar vida (será atualizada na animação)
+        const movingLight = new THREE.PointLight(0xff66aa, 0.5);
+        movingLight.position.set(1, 2, 2);
+        scene.add(movingLight);
+        
+        // Luz extra para realçar o centro elíptico
+        const coreLight = new THREE.PointLight(0x44aaff, 0.8);
+        coreLight.position.set(0, 0, 0);
+        scene.add(coreLight);
+        
+        // --- ELEMENTO CENTRAL: ELIPSÓIDE 3D (Núcleo da IA) ---
+        // Geometria esférica com escala não uniforme para criar um elipsóide
+        const coreGeometry = new THREE.SphereGeometry(1.2, 64, 64);
+        const coreMaterial = new THREE.MeshStandardMaterial({
+            color: 0x3a86ff,
+            emissive: 0x1a44aa,
+            emissiveIntensity: 0.45,
+            roughness: 0.25,
+            metalness: 0.7,
+            transparent: true,
+            opacity: 0.85
+        });
+        const ellipsoidCore = new THREE.Mesh(coreGeometry, coreMaterial);
+        // Aplicando escala elíptica: eixos X (largura), Y (altura), Z (profundidade)
+        ellipsoidCore.scale.set(2.1, 1.3, 1.7);
+        scene.add(ellipsoidCore);
+        
+        // Adicionar um wireframe interno para realçar a estrutura dimensional
+        const wireframeMat = new THREE.MeshBasicMaterial({ color: 0x88ccff, wireframe: true, transparent: true, opacity: 0.25 });
+        const coreWire = new THREE.Mesh(coreGeometry, wireframeMat);
+        coreWire.scale.set(2.1, 1.3, 1.7);
+        scene.add(coreWire);
+        
+        // Anel orbital ao redor do núcleo (representação de campo de influência)
+        const ringGeo = new THREE.TorusGeometry(1.6, 0.04, 64, 300);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0x4c9aff, emissive: 0x2266cc, emissiveIntensity: 0.3 });
+        const innerRing = new THREE.Mesh(ringGeo, ringMat);
+        innerRing.rotation.x = Math.PI / 2;
+        innerRing.scale.set(1.4, 1.2, 0.8);
+        scene.add(innerRing);
+        
+        // --- ANÉIS ELÍPTICOS CONCÊNTRICOS (linhas de referência - estrutura dimensional)---
+        // Função para criar um LineLoop elíptico no plano XZ
+        function createEllipticalRing(radiusX, radiusZ, yOffset, color, linewidth = 1) {
+            const points = [];
+            const segments = 128;
+            for (let i = 0; i <= segments; i++) {
+                const angle = (i / segments) * Math.PI * 2;
+                const x = radiusX * Math.cos(angle);
+                const z = radiusZ * Math.sin(angle);
+                points.push(new THREE.Vector3(x, yOffset, z));
+            }
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            const material = new THREE.LineBasicMaterial({ color: color });
+            const ring = new THREE.LineLoop(geometry, material);
+            scene.add(ring);
+            return ring;
+        }
+        
+        // Criando 4 anéis elípticos concêntricos com diferentes excentricidades e cores
+        createEllipticalRing(3.2, 2.4, -0.2, 0x3a86ff, 1);    // azul mais interno
+        createEllipticalRing(4.5, 3.2, 0.1, 0x6a4eff, 1);     // violeta
+        createEllipticalRing(5.8, 4.0, 0.3, 0xaa66ff, 1);     // roxo claro
+        createEllipticalRing(7.0, 5.0, -0.1, 0x44ccff, 1);     // ciano
+        
+        // Anel extra com orientação levemente inclinada (dimensão adicional)
+        const tiltedRingPoints = [];
+        const tiltSegments = 160;
+        const aTilt = 6.2;
+        const bTilt = 4.5;
+        for (let i = 0; i <= tiltSegments; i++) {
+            const angle = (i / tiltSegments) * Math.PI * 2;
+            const x = aTilt * Math.cos(angle);
+            const z = bTilt * Math.sin(angle);
+            // inclinação no eixo Y: pequena variação senoidal
+            const y = Math.sin(angle * 2) * 0.4;
+            tiltedRingPoints.push(new THREE.Vector3(x, y, z));
+        }
+        const tiltGeometry = new THREE.BufferGeometry().setFromPoints(tiltedRingPoints);
+        const tiltMaterial = new THREE.LineBasicMaterial({ color: 0xff66cc });
+        const tiltedRing = new THREE.LineLoop(tiltGeometry, tiltMaterial);
+        scene.add(tiltedRing);
+        
+        // --- SISTEMA DE PARTÍCULAS EM ÓRBITAS ELÍPTICAS (conceitos/neurônios da IA)---
+        // Cada partícula representa um aspecto da inteligência, orbitando em elipses próprias.
+        const particleCount = 180;
+        const particles = []; // armazena { mesh, a, b, speed, angle, yOffset, color }
+        
+        // Cores vibrantes para as partículas (espectro IA: azul, roxo, magenta, ciano)
+        const colorPalette = [0x4d9eff, 0x7a5eff, 0xb362ff, 0x3bc9ff, 0xff61d6, 0x6c63ff];
+        
+        // Geometria das partículas (esferas pequenas)
+        const particleGeo = new THREE.SphereGeometry(0.09, 16, 16);
+        
+        for (let i = 0; i < particleCount; i++) {
+            // Parâmetros elípticos aleatórios: semi-eixo maior entre 2.0 e 6.8, menor entre 1.2 e 5.2
+            const a = 2.2 + Math.random() * 4.8;     // raio X
+            const b = 1.5 + Math.random() * 4.0;     // raio Z
+            // Velocidade angular varia para criar ritmos complexos (0.003 a 0.018)
+            const speed = 0.003 + Math.random() * 0.014;
+            const startAngle = Math.random() * Math.PI * 2;
+            // Offset Y para dar sensação de volume orbital (não apenas no plano)
+            const yOffset = (Math.random() - 0.5) * 1.4;
+            
+            // Cor baseada na excentricidade ou aleatória, mas com tons tecnológicos
+            const colorChoice = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+            const material = new THREE.MeshStandardMaterial({
+                color: colorChoice,
+                emissive: 0x331177,
+                emissiveIntensity: 0.25,
+                roughness: 0.3,
+                metalness: 0.6
+            });
+            const particle = new THREE.Mesh(particleGeo, material);
+            
+            // Posição inicial
+            const angle = startAngle;
+            const x = a * Math.cos(angle);
+            const z = b * Math.sin(angle);
+            particle.position.set(x, yOffset, z);
+            scene.add(particle);
+            
+            // Armazenar dados da órbita
+            particles.push({
+                mesh: particle,
+                a: a,
+                b: b,
+                speed: speed,
+                angle: startAngle,
+                yOffset: yOffset,
+                color: colorChoice
+            });
+        }
+        
+        // Adicionar algumas partículas extras de "conexão dinâmica" (pequenos pontos brilhantes)
+        const glowParticleCount = 60;
+        const glowGeo = new THREE.SphereGeometry(0.06, 12, 12);
+        for (let i = 0; i < glowParticleCount; i++) {
+            const glowMat = new THREE.MeshStandardMaterial({
+                color: 0xffaa88,
+                emissive: 0xff4422,
+                emissiveIntensity: 0.6
+            });
+            const gp = new THREE.Mesh(glowGeo, glowMat);
+            // órbitas mais excêntricas e rápidas
+            const a = 3.0 + Math.random() * 5.0;
+            const b = 1.8 + Math.random() * 4.2;
+            const speed = 0.008 + Math.random() * 0.02;
+            const angle = Math.random() * Math.PI * 2;
+            const yOff = (Math.random() - 0.5) * 1.2;
+            gp.position.set(a * Math.cos(angle), yOff, b * Math.sin(angle));
+            scene.add(gp);
+            particles.push({
+                mesh: gp,
+                a: a,
+                b: b,
+                speed: speed,
+                angle: angle,
+                yOffset: yOff,
+                color: 0xffaa88,
+                isGlow: true
+            });
+        }
+        
+        // --- FUNDO ESTELAR (partículas estáticas para profundidade)---
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 1200;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            starPositions[i*3] = (Math.random() - 0.5) * 200;
+            starPositions[i*3+1] = (Math.random() - 0.5) * 100;
+            starPositions[i*3+2] = (Math.random() - 0.5) * 80 - 40;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.6 });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+        
+        // --- NUVEM DE PONTOS EM TORNO DO NÚCLEO (representação de dados nebulosos)---
+        const dustCount = 800;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+            // distribuição elíptica difusa
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const r = 2.5 + Math.random() * 4.5;
+            const x = r * Math.sin(phi) * Math.cos(theta);
+            const z = r * Math.sin(phi) * Math.sin(theta);
+            const y = r * Math.cos(phi) * 0.8;
+            dustPositions[i*3] = x * 1.3;
+            dustPositions[i*3+1] = y * 1.1;
+            dustPositions[i*3+2] = z * 1.2;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMat = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.045, transparent: true, opacity: 0.4 });
+        const dustCloud = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustCloud);
+        
+        // --- EFEITO DE "RAIOS ELÍPTICOS" (linhas dinâmicas que cruzam o espaço)---
+        // Grupo de linhas que emanam do centro e seguem trajetórias curvas
+        const lineGroup = [];
+        const lineCount = 24;
+        for (let i = 0; i < lineCount; i++) {
+            const pointsArray = [];
+            const radiusVar = 4.5;
+            const angleStep = (i / lineCount) * Math.PI * 2;
+            for (let t = 0; t <= 1; t += 0.05) {
+                const r = t * 6.5;
+                const x = Math.cos(angleStep + t * 1.8) * r * 0.9;
+                const z = Math.sin(angleStep + t * 1.2) * r * 1.1;
+                const y = Math.sin(t * Math.PI) * 1.2;
+                pointsArray.push(new THREE.Vector3(x, y, z));
+            }
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(pointsArray);
+            const lineMat = new THREE.LineBasicMaterial({ color: 0x55aaff, transparent: true, opacity: 0.2 });
+            const lineObj = new THREE.Line(lineGeo, lineMat);
+            scene.add(lineObj);
+            lineGroup.push(lineObj);
+        }
+        
+        // --- ANIMAÇÃO E ATUALIZAÇÃO DAS PARTÍCULAS EM ÓRBITAS ELÍPTICAS ---
+        let time = 0;
+        
+        // Função para animar todos os elementos
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.012;
+            
+            // 1. Atualizar posições das partículas orbitais (movimento elíptico)
+            particles.forEach(p => {
+                // Incrementar ângulo de acordo com a velocidade
+                p.angle += p.speed;
+                if (p.angle > Math.PI * 2) p.angle -= Math.PI * 2;
+                
+                // Cálculo da posição elíptica no plano XZ
+                const x = p.a * Math.cos(p.angle);
+                const z = p.b * Math.sin(p.angle);
+                // Pequena modulação no eixo Y para trajetórias tridimensionais mais dinâmicas (sensação de órbita 3D)
+                let y = p.yOffset;
+                if (p.isGlow) {
+                    y += Math.sin(p.angle * 2.5) * 0.12; // partículas brilhantes têm mais movimento vertical
+                } else {
+                    y += Math.sin(p.angle * 1.7) * 0.08;
+                }
+                p.mesh.position.set(x, y, z);
+                
+                // Variação sutil de cor e intensidade baseada na posição angular (efeito "pulsar IA")
+                const intensity = 0.25 + (Math.sin(p.angle * 2) * 0.1);
+                if (p.mesh.material) {
+                    p.mesh.material.emissiveIntensity = intensity;
+                }
+            });
+            
+            // 2. Animar luz móvel para criar atmosfera dinâmica
+            movingLight.position.x = 2.5 + Math.sin(time * 0.7) * 1.8;
+            movingLight.position.z = 2.0 + Math.cos(time * 0.5) * 2.2;
+            movingLight.intensity = 0.55 + Math.sin(time * 1.2) * 0.2;
+            
+            // 3. Pulsar luz do núcleo (representando atividade da IA)
+            coreLight.intensity = 0.7 + Math.sin(time * 1.8) * 0.25;
+            
+            // 4. Rotação suave do anel interno e do anel inclinado
+            innerRing.rotation.z += 0.003;
+            innerRing.rotation.y += 0.002;
+            tiltedRing.rotation.y += 0.0015;
+            tiltedRing.rotation.x = Math.sin(time * 0.4) * 0.1;
+            
+            // 5. Rotação da nuvem de poeira (dados) bem devagar
+            dustCloud.rotation.y += 0.0005;
+            dustCloud.rotation.x += 0.0003;
+            
+            // 6. Leve flutuação do elipsóide central (micro movimento que sugere organicidade)
+            ellipsoidCore.position.y = Math.sin(time * 0.6) * 0.03;
+            coreWire.position.y = ellipsoidCore.position.y;
+            coreLight.position.y = ellipsoidCore.position.y;
+            
+            // 7. Efeito nas estrelas: rotação extremamente lenta
+            stars.rotation.y += 0.0002;
+            stars.rotation.x += 0.0001;
+            
+            // 8. Linhas dinâmicas: mudar opacidade e pequena rotação
+            lineGroup.forEach((line, idx) => {
+                line.material.opacity = 0.18 + Math.sin(time * 0.8 + idx) * 0.08;
+                line.rotation.y += 0.002;
+                line.rotation.x += 0.001;
+            });
+            
+            // 9. Atualizar os controles e renderizar
+            controls.update(); // atualiza orbit controls (importante para damping)
+            renderer.render(scene, camera);
+        }
+        
+        // Iniciar a animação
+        animate();
+        
+        // --- AJUSTE RESPONSIVO PARA MOBILE (redimensionamento da janela)---
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Pequeno efeito de boas-vindas no console (opcional)
+        console.log("🚀 App IA | Estrutura Elíptica Dimensional ativada. Toque e arraste para explorar o hiperespaço cognitivo.");
+        
+        // Adicionar um efeito de brilho no centro através de um ponto de luz adicional com cor variante
+        const centerGlow = new THREE.PointLight(0x88aaff, 0.9);
+        centerGlow.position.set(0, 0, 0);
+        scene.add(centerGlow);
+        
+        // Animação extra para o glow central
+        setInterval(() => {
+            centerGlow.intensity = 0.7 + Math.random() * 0.5;
+        }, 800);
+        
+        // Pequenos "rastros" visuais? Criar uma aura partícula extra ao redor do elipsóide
+        const auraGeo = new THREE.SphereGeometry(1.4, 32, 32);
+        const auraMat = new THREE.MeshBasicMaterial({
+            color: 0x3377ff,
+            transparent: true,
+            opacity: 0.08,
+            side: THREE.BackSide
+        });
+        const auraSphere = new THREE.Mesh(auraGeo, auraMat);
+        auraSphere.scale.set(2.3, 1.6, 2.0);
+        scene.add(auraSphere);
+        
+        // animação de pulsação da aura
+        function pulseAura() {
+            let scaleFactor = 1;
+            let growing = true;
+            setInterval(() => {
+                if (growing) {
+                    scaleFactor += 0.005;
+                    if (scaleFactor >= 1.15) growing = false;
+                } else {
+                    scaleFactor -= 0.005;
+                    if (scaleFactor <= 0.92) growing = true;
+                }
+                auraSphere.scale.set(2.3 * scaleFactor, 1.6 * scaleFactor, 2.0 * scaleFactor);
+                auraMat.opacity = 0.06 + (scaleFactor - 0.9) * 0.1;
+            }, 80);
+        }
+        pulseAura();
+        
+        // Instruções interativas adicionais: mudar a cor de fundo sutil conforme o movimento da câmera? Não necessário, mantém elegante.
+        
+    </script>
+</body>
+</html>
